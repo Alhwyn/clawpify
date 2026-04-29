@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clawpify — Shopify MCP demo (local)</title>
+    <style>
+      :root {
+        --bg: #0f1419;
+        --card: #1a2332;
+        --accent: #5eead4;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --border: #334155;
+        font-family: "Segoe UI", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(ellipse 80% 50% at 50% -20%, #134e4a, var(--bg));
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 4rem;
+      }
+      h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.5rem;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      }
+      .steps {
+        font-size: 0.9rem;
+        color: var(--muted);
+        padding-left: 1.25rem;
+        margin: 0;
+      }
+      .steps li {
+        margin-bottom: 0.35rem;
+      }
+      .chat {
+        min-height: 200px;
+      }
+      .msg {
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.9rem;
+        max-width: 100%;
+        word-break: break-word;
+      }
+      .msg.user {
+        background: #1e3a3a;
+        border: 1px solid #2dd4bf44;
+        margin-left: 2rem;
+      }
+      .msg.bot {
+        background: #0c1220;
+        border: 1px solid var(--border);
+        margin-right: 2rem;
+      }
+      .msg.typing {
+        color: var(--accent);
+        font-style: italic;
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.5;
+        }
+      }
+      label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 0.35rem;
+      }
+      textarea {
+        width: 100%;
+        min-height: 64px;
+        background: #0c1220;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        padding: 0.6rem 0.75rem;
+        font: inherit;
+        resize: vertical;
+        margin-bottom: 0.75rem;
+      }
+      button {
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+        color: #f0fdfa;
+        border: none;
+        padding: 0.5rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.08);
+      }
+      .badge {
+        display: inline-block;
+        background: #134e4a55;
+        color: var(--accent);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+      }
+      .curl {
+        font-size: 0.75rem;
+        background: #0c1220;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        overflow-x: auto;
+        color: #a5f3fc;
+        font-family: ui-monospace, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <p class="badge">Local browser demo (no real Shopify calls)</p>
+      <h1>Clawpify</h1>
+      <p class="sub">MCP server for the Shopify Admin GraphQL API. This page runs while <code style="color: #5eead4">bun run demo</code> is active.</p>
+
+      <div class="card">
+        <strong>What you get</strong>
+        <ul class="steps">
+          <li><code>shopify_graphql</code> tool in Claude / OpenClaw</li>
+          <li>Skills for orders, products, customers, and more</li>
+          <li>Optional HTTP agent: <code>bun start</code> (needs API keys)</li>
+        </ul>
+      </div>
+
+      <div class="card chat" id="chat">
+        <div id="transcript"></div>
+      </div>
+
+      <div class="card">
+        <label for="q">Message</label>
+        <textarea
+          id="q"
+          placeholder="e.g. List 3 products in my catalog"
+        ></textarea>
+        <button type="button" id="send">Send to demo API</button>
+        <p class="sub" id="err" style="color: #fca5a5; margin-top: 0.75rem; display: none"></p>
+      </div>
+
+      <div class="card">
+        <strong>Connect from the terminal (real stack)</strong>
+        <p class="sub" style="margin: 0.4rem 0 0.75rem">With Shopify + Anthropic set in <code>~/.clawpify/.env</code> or project <code>.env</code>:</p>
+        <div class="curl" id="curl">curl -sS http://localhost:3000/ | head</div>
+      </div>
+    </div>
+    <script>
+      const transcript = document.getElementById("transcript");
+      const input = document.getElementById("q");
+      const send = document.getElementById("send");
+      const err = document.getElementById("err");
+
+      function addMsg(role, text) {
+        const d = document.createElement("div");
+        d.className = "msg " + role;
+        d.textContent = text;
+        transcript.appendChild(d);
+        transcript.parentElement.scrollTop = transcript.parentElement.scrollHeight;
+      }
+
+      function showErr(t) {
+        err.style.display = t ? "block" : "none";
+        err.textContent = t || "";
+      }
+
+      async function submit() {
+        const message = (input.value || "").trim() || "How do I look up a draft order?";
+        showErr("");
+        addMsg("user", message);
+        const typing = document.createElement("div");
+        typing.className = "msg bot typing";
+        typing.textContent = "Calling demo API…";
+        transcript.appendChild(typing);
+        try {
+          const r = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message, sessionId: "demo" }),
+          });
+          const j = await r.json().catch(() => ({}));
+          typing.remove();
+          if (!r.ok) throw new Error((j && j.error) || r.statusText);
+          addMsg("bot", (j && j.response) || JSON.stringify(j));
+        } catch (e) {
+          typing.remove();
+          const m = e instanceof Error ? e.message : String(e);
+          showErr(m);
+          addMsg("bot", "Request failed. Is the demo server running? Try: bun run demo");
+        }
+      }
+
+      send.addEventListener("click", () => {
+        void submit();
+      });
+
+      // Auto demo for screen recordings: runs once on load
+      setTimeout(() => {
+        input.value = "List my latest 2 orders (demo)";
+        void submit();
+      }, 800);
+    </script>
+  </body>
+</html>

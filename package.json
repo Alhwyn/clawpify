@@ -12,7 +12,8 @@
     "skills"
   ],
   "scripts": {
-    "start": "bun run examples/server.ts"
+    "start": "bun run examples/server.ts",
+    "demo": "bun run examples/demo-server.ts"
   },
   "keywords": [
     "shopify",
