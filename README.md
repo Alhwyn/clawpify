@@ -2,6 +2,8 @@
 
 MCP server for Shopify GraphQL Admin API. Deploy your own instance to use with Claude Code or OpenClaw.
 
+**Not the same as [clawpify.com](https://clawpify.com).** That site is **Clawpify** consignment-shop software. To create an account there, open the site in your browser and use its sign-up or request-demo flow. This repository is the open-source **Shopify MCP** connector only.
+
 ## Install
 
 ```bash
@@ -10,9 +12,21 @@ cd clawpify
 bun install
 ```
 
+## Sign up (first-time setup)
+
+Clawpify has no separate account. You connect it to your [Shopify](https://www.shopify.com) store with a [custom app](https://help.shopify.com/en/manual/apps/app-types/custom-apps) (client ID and secret).
+
+From the project directory, run:
+
+```bash
+bun run signup
+```
+
+This creates `~/.clawpify/.env` with placeholders. Edit that file and replace them with your store URL and app credentials. Use `bun run signup --force` to overwrite an existing file.
+
 ## Configure
 
-Create `~/.clawpify/.env` with your Shopify credentials:
+Alternatively, create `~/.clawpify/.env` yourself:
 
 ```bash
 mkdir -p ~/.clawpify
