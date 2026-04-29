@@ -45,7 +45,9 @@ async function main() {
   console.error(
     `Created ${envPath}\n\n` +
       "Next: edit the file and set SHOPIFY_STORE_URL, SHOPIFY_CLIENT_ID, and SHOPIFY_CLIENT_SECRET.\n" +
-      "Then add the Clawpify MCP server to your client (see README.md)."
+      "Then add the Clawpify MCP server to your client (see README.md).\n\n" +
+      "This CLI configures the Shopify MCP tool. For the consignment product at https://clawpify.com, " +
+      "sign up in your browser on that site (not here)."
   );
   exit(0);
 }

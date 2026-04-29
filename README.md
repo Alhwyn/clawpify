@@ -2,6 +2,8 @@
 
 MCP server for Shopify GraphQL Admin API. Deploy your own instance to use with Claude Code or OpenClaw.
 
+**Not the same as [clawpify.com](https://clawpify.com).** That site is **Clawpify** consignment-shop software. To create an account there, open the site in your browser and use its sign-up or request-demo flow. This repository is the open-source **Shopify MCP** connector only.
+
 ## Install
 
 ```bash
