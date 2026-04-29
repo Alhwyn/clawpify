@@ -10,6 +10,14 @@ cd clawpify
 bun install
 ```
 
+## Video-style demo (local, no credentials)
+
+```bash
+bun run demo
+```
+
+Starts a small page on [http://127.0.0.1:3847/](http://127.0.0.1:3847/) with a mock chat. Use it for a quick screen recording. The full agent needs Shopify + Anthropic keys → `bun start`.
+
 ## Configure
 
 Create `~/.clawpify/.env` with your Shopify credentials:
